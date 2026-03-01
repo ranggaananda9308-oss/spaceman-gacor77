@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPACEMAN VIP</title>
+    <style>
+        body { background: #050505; color: white; font-family: sans-serif; text-align: center; margin: 0; overflow: hidden; }
+        #gameCanvas { background: radial-gradient(circle, #111, #000); display: block; margin: 10px auto; border: 1px solid #333; width: 95%; max-width: 800px; height: 300px; }
+        #multiplier { font-size: 3em; color: #0f0; margin: 10px 0; }
+        button { padding: 15px 30px; font-size: 1.2em; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; width: 80%; background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <h1>SPACEMAN VIP</h1>
+    <div id="multiplier">1.00x</div>
+    <canvas id="gameCanvas"></canvas>
+    <button id="btn-play" onclick="startFly()">PASANG & TERBANG</button>
+    <p id="status">Siap Rungkad?</p>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        let control = urlParams.get('control') || "NORMAL"; 
+
+        let isFlying = false;
+        let currentMult = 1.0;
+        let crashAt = 0;
+
+        function startFly() {
+            if(isFlying) return;
+            
+            // LOGIKA KONTROL JARAK JAUH DARI LINK
+            if (control === "rampok") {
+                crashAt = 1.01 + (Math.random() * 0.1); // Pasti Meledak di bawah 1.1x
+            } else if (control === "gacor") {
+                crashAt = 20.0 + (Math.random() * 50); // Terbang Tinggi
+            } else {
+                crashAt = 1.2 + (Math.random() * 5); // Normal
+            }
+
+            isFlying = true;
+            currentMult = 1.0;
+            document.getElementById('status').innerText = "Spaceman Terbang...";
+            animate();
+        }
+
+        function animate() {
+            if(!isFlying) return;
+            currentMult += 0.01 * (currentMult / 5);
+            document.getElementById('multiplier').innerText = currentMult.toFixed(2) + "x";
+
+            if(currentMult >= crashAt) {
+                isFlying = false;
+                document.getElementById('status').innerText = "BOOM! NABRAK BULAN!";
+                alert("NABRAK BULAN DI " + currentMult.toFixed(2) + "x");
+                location.reload();
+            } else {
+                requestAnimationFrame(animate);
+            }
+        }
+    </script>
+</body>
+</html>
